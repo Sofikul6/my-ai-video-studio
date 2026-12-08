@@ -1,1 +1,95 @@
 
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My AI Video Studio</title>
+<style>
+body {
+  margin: 0;
+  padding: 20px;
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+.container {
+  max-width: 600px;
+  margin: auto;
+}
+h1 { color: #54d6a0; text-align: center; }
+textarea, select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px;
+  margin: 10px 0 18px;
+  border-radius: 9px;
+  border: 1px solid #526078;
+  background: #202c40;
+  color: white;
+  font-size: 16px;
+}
+textarea { min-height: 180px; }
+label { font-weight: bold; }
+button {
+  width: 100%;
+  padding: 15px;
+  border: 0;
+  border-radius: 9px;
+  background: #13a66b;
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+}
+.note { color: #bdc9d8; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🎬 My AI Video Studio</h1>
+<p style="text-align:center">বাংলা AI ভিডিও তৈরির স্টুডিও</p>
+
+<label>আপনার গল্প লিখুন</label>
+<textarea id="story" placeholder="এখানে আপনার বাংলা গল্প লিখুন..."></textarea>
+
+<label>ভিডিওর দৈর্ঘ্য</label>
+<select id="duration">
+<option value="8">৮ মিনিট</option>
+<option value="10">১০ মিনিট</option>
+<option value="20">২০ মিনিট</option>
+<option value="30" selected>৩০ মিনিট</option>
+</select>
+
+<label>ভয়েস নির্বাচন করুন</label>
+<select id="voice">
+<option>বাংলা পুরুষ কণ্ঠ</option>
+<option>বাংলা নারী কণ্ঠ</option>
+</select>
+
+<button onclick="prepare()">গল্প প্রস্তুত করুন</button>
+<p class="note">পরবর্তী ধাপে AI ভয়েস ও ভিডিও তৈরির সুবিধা যুক্ত হবে।</p>
+<div id="result"></div>
+</div>
+
+<script>
+function prepare() {
+ const story = document.getElementById("story").value.trim();
+ const duration = document.getElementById("duration").value;
+ const voice = document.getElementById("voice").value;
+ const result = document.getElementById("result");
+
+ if (!story) {
+   result.innerText = "আগে আপনার গল্প লিখুন।";
+   return;
+ }
+
+ result.innerText =
+ "গল্প গ্রহণ করা হয়েছে!\n" +
+ "ভিডিও: " + duration + " মিনিট\n" +
+ "ভয়েস: " + voice +
+ "\nপরবর্তী ধাপে AI সংযোগ করতে হবে।";
+}
+</script>
+</body>
+</html>
+
