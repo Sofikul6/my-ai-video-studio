@@ -1,95 +1,165 @@
 
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My AI Video Studio</title>
 <style>
-body {
-  margin: 0;
-  padding: 20px;
-  background: #101827;
-  color: white;
-  font-family: Arial, sans-serif;
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif;padding:18px}
+main{max-width:650px;margin:auto}
+h1{text-align:center;color:#54d6a0}
+p{color:#cbd5e1}
+label{display:block;font-weight:bold;margin-top:18px}
+textarea,select,input{
+width:100%;padding:14px;margin-top:9px;
+border-radius:9px;border:1px solid #526078;
+background:#202c40;color:white;font-size:16px
 }
-.container {
-  max-width: 600px;
-  margin: auto;
+textarea{height:190px}
+button{
+width:100%;padding:15px;margin-top:12px;
+border:0;border-radius:9px;background:#13a66b;
+color:white;font-size:16px;font-weight:bold
 }
-h1 { color: #54d6a0; text-align: center; }
-textarea, select {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 14px;
-  margin: 10px 0 18px;
-  border-radius: 9px;
-  border: 1px solid #526078;
-  background: #202c40;
-  color: white;
-  font-size: 16px;
-}
-textarea { min-height: 180px; }
-label { font-weight: bold; }
-button {
-  width: 100%;
-  padding: 15px;
-  border: 0;
-  border-radius: 9px;
-  background: #13a66b;
-  color: white;
-  font-size: 17px;
-  font-weight: bold;
-}
-.note { color: #bdc9d8; font-size: 13px; }
+.stop{background:#bd3948}
+.scene{background:#202c40;padding:14px;margin-top:10px;border-radius:9px}
+.scene img{width:100%;border-radius:8px;margin-top:8px}
+.small{font-size:13px;color:#bdc9d8}
 </style>
 </head>
 <body>
-<div class="container">
+<main>
 <h1>🎬 My AI Video Studio</h1>
 <p style="text-align:center">বাংলা AI ভিডিও তৈরির স্টুডিও</p>
 
 <label>আপনার গল্প লিখুন</label>
-<textarea id="story" placeholder="এখানে আপনার বাংলা গল্প লিখুন..."></textarea>
+<textarea id="story" placeholder="এখানে আপনার সম্পূর্ণ বাংলা গল্প লিখুন..."></textarea>
 
 <label>ভিডিওর দৈর্ঘ্য</label>
 <select id="duration">
-<option value="8">৮ মিনিট</option>
-<option value="10">১০ মিনিট</option>
-<option value="20">২০ মিনিট</option>
-<option value="30" selected>৩০ মিনিট</option>
+<option>৮ মিনিট</option>
+<option>১০ মিনিট</option>
+<option>২০ মিনিট</option>
+<option selected>৩০ মিনিট</option>
 </select>
 
 <label>ভয়েস নির্বাচন করুন</label>
 <select id="voice">
-<option>বাংলা পুরুষ কণ্ঠ</option>
-<option>বাংলা নারী কণ্ঠ</option>
+<option value="">বাংলা কণ্ঠ খুঁজুন</option>
 </select>
 
-<button onclick="prepare()">গল্প প্রস্তুত করুন</button>
-<p class="note">পরবর্তী ধাপে AI ভয়েস ও ভিডিও তৈরির সুবিধা যুক্ত হবে।</p>
-<div id="result"></div>
-</div>
+<button onclick="makeScenes()">গল্পের দৃশ্য তৈরি করুন</button>
+<button onclick="speakStory()">🔊 গল্প শুনুন</button>
+<button class="stop" onclick="stopStory()">ভয়েস বন্ধ করুন</button>
+
+<label>নিজের ছবি আপলোড করুন</label>
+<input type="file" id="images" accept="image/*" multiple>
+<div id="imagePreview"></div>
+
+<h3>📖 গল্পের দৃশ্যসমূহ</h3>
+<div id="scenes"></div>
+
+<p class="small" id="status">প্রথমে আপনার গল্প লিখুন।</p>
+<p class="small">
+এই সংস্করণে ফোনের Speech Services দিয়ে কণ্ঠ শোনা যাবে।
+এখনো AI ছবি তৈরি, MP3 ও MP4 ডাউনলোড যুক্ত হয়নি।
+</p>
+</main>
 
 <script>
-function prepare() {
- const story = document.getElementById("story").value.trim();
- const duration = document.getElementById("duration").value;
- const voice = document.getElementById("voice").value;
- const result = document.getElementById("result");
+let availableVoices=[];
 
- if (!story) {
-   result.innerText = "আগে আপনার গল্প লিখুন।";
-   return;
+function loadVoices(){
+ if(!window.speechSynthesis)return;
+ availableVoices=speechSynthesis.getVoices();
+ const select=document.getElementById("voice");
+ select.innerHTML="";
+ const bangla=availableVoices.filter(v=>
+ v.lang.toLowerCase().startsWith("bn"));
+ if(!bangla.length){
+ select.innerHTML='<option value="">ফোনে বাংলা কণ্ঠ পাওয়া যায়নি</option>';
+ return;
  }
-
- result.innerText =
- "গল্প গ্রহণ করা হয়েছে!\n" +
- "ভিডিও: " + duration + " মিনিট\n" +
- "ভয়েস: " + voice +
- "\nপরবর্তী ধাপে AI সংযোগ করতে হবে।";
+ bangla.forEach((v,i)=>{
+ const o=document.createElement("option");
+ o.value=i;
+ o.textContent=v.name+" ("+v.lang+")";
+ select.appendChild(o);
+ });
 }
+if("speechSynthesis" in window){
+ speechSynthesis.onvoiceschanged=loadVoices;
+ loadVoices();
+}
+
+function getParts(){
+ const story=document.getElementById("story").value.trim();
+ return story.split(/(?<=[।!?])\s+|\n+/).filter(x=>x.trim());
+}
+
+function makeScenes(){
+ const parts=getParts();
+ if(!parts.length){
+ alert("আগে গল্প লিখুন");
+ return;
+ }
+ const box=document.getElementById("scenes");
+ box.innerHTML="";
+ parts.forEach((part,i)=>{
+ const div=document.createElement("div");
+ div.className="scene";
+ div.textContent="দৃশ্য "+(i+1)+": "+part;
+ box.appendChild(div);
+ });
+ document.getElementById("status").textContent=
+ "মোট "+parts.length+"টি দৃশ্য তৈরি হয়েছে।";
+}
+
+function speakStory(){
+ const story=document.getElementById("story").value.trim();
+ if(!story){alert("আগে গল্প লিখুন");return;}
+ if(!("speechSynthesis" in window)){
+ alert("এই ব্রাউজারে কণ্ঠের সুবিধা নেই");return;
+ }
+ loadVoices();
+ const selected=document.getElementById("voice").value;
+ if(selected===""){
+ alert("ফোনে বাংলা কণ্ঠ পাওয়া যায়নি। ফোনের Text-to-speech সেটিংস পরীক্ষা করুন।");
+ return;
+ }
+ stopStory();
+ const speech=new SpeechSynthesisUtterance(story);
+ speech.voice=availableVoices[Number(selected)];
+ speech.lang=speech.voice.lang;
+ speech.rate=0.9;
+ speech.onend=()=>document.getElementById("status").textContent="গল্প পড়া শেষ হয়েছে।";
+ speech.onerror=()=>document.getElementById("status").textContent="কণ্ঠ চালাতে সমস্যা হয়েছে।";
+ speechSynthesis.speak(speech);
+ document.getElementById("status").textContent="গল্প পড়া চলছে...";
+}
+
+function stopStory(){
+ if("speechSynthesis" in window)speechSynthesis.cancel();
+ document.getElementById("status").textContent="ভয়েস বন্ধ করা হয়েছে।";
+}
+
+document.getElementById("images").addEventListener("change",function(){
+ const box=document.getElementById("imagePreview");
+ box.innerHTML="";
+ Array.from(this.files).forEach(file=>{
+ const url=URL.createObjectURL(file);
+ const img=document.createElement("img");
+ img.src=url;
+ img.alt=file.name;
+ img.style.width="100%";
+ img.style.marginTop="10px";
+ img.style.borderRadius="8px";
+ box.appendChild(img);
+ });
+});
 </script>
 </body>
 </html>
-
