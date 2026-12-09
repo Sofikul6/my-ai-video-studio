@@ -154,6 +154,7 @@ function stopStory(){
 
 document.getElementById("images").addEventListener("change",function(){
  const box=document.getElementById("imagePreview");
+  
  box.innerHTML="";
  Array.from(this.files).forEach(file=>{
  const url=URL.createObjectURL(file);
@@ -169,3 +170,86 @@ document.getElementById("images").addEventListener("change",function(){
 </script>
 </body>
 </html>
+
+
+<section class="card" id="mithiVoice">
+  <h2>🎙️ বাংলা AI Voice Studio</h2>
+
+  <p>আপনার গল্প লিখুন এবং পুরুষ অথবা নারী কণ্ঠ নির্বাচন করুন।</p>
+
+  <label>গল্প লিখুন</label>
+  <textarea id="mithiText"
+    placeholder="এখানে আপনার বাংলা গল্প লিখুন..."
+    style="width:100%;min-height:150px;padding:12px">
+  </textarea>
+
+  <label>বাংলা কণ্ঠ নির্বাচন করুন</label>
+  <select id="mithiSpeaker">
+    <option value="satvik">👨 Satvik - পুরুষ কণ্ঠ</option>
+    <option value="charvi">👩 Charvi - নারী কণ্ঠ</option>
+  </select>
+
+  <p class="small">
+    নিচের Mithi Tiny AI Voice খুলে একই গল্প পেস্ট করুন।
+    সেখানে Bengali ভাষা ও নির্বাচিত কণ্ঠ বেছে নিন।
+  </p>
+
+  <button onclick="openMithiVoice()">
+    🎙️ বাংলা AI Voice তৈরি করুন
+  </button>
+
+  <button class="secondary" onclick="copyMithiStory()">
+    📋 গল্প কপি করুন
+  </button>
+
+  <p id="mithiStatus" class="small"></p>
+
+  <iframe
+    src="https://oomni-mithi-tiny-demo.static.hf.space"
+    title="Mithi Tiny Bengali Voice"
+    width="100%"
+    height="650"
+    style="border:0;border-radius:12px;background:white"
+    allow="clipboard-read; clipboard-write"
+  ></iframe>
+</section>
+
+<script>
+function copyMithiStory() {
+  const text = document.getElementById("mithiText").value.trim();
+
+  if (!text) {
+    alert("আগে গল্প লিখুন");
+    return;
+  }
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      document.getElementById("mithiStatus").textContent =
+        "গল্প কপি হয়েছে। এবার Voice Studio-তে পেস্ট করুন।";
+    }).catch(() => {
+      alert("গল্প কপি করা যায়নি। নিজে Copy করুন।");
+    });
+  } else {
+    alert("গল্পটি নির্বাচন করে Copy করুন।");
+  }
+}
+
+function openMithiVoice() {
+  const text = document.getElementById("mithiText").value.trim();
+
+  if (!text) {
+    alert("আগে গল্প লিখুন");
+    return;
+  }
+
+  copyMithiStory();
+
+  document.getElementById("mithiStatus").textContent =
+    "গল্প কপি করার চেষ্টা করা হয়েছে। নিচের Voice Studio-তে পেস্ট করুন এবং Bengali ও কণ্ঠ নির্বাচন করুন।";
+
+  document.getElementById("mithiVoice").scrollIntoView({
+    behavior: "smooth"
+  });
+}
+</script>
